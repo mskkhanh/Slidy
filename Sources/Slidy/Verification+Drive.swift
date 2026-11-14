@@ -922,6 +922,26 @@ extension Verification {
             print("  second run adds \(again.periods) periods")
             return
         }
+        if ProcessInfo.processInfo.environment["TABLEGROW"] != nil {   // typing long text in a table cell: full width, then the row grows
+            let slide = presentation.slides[slideIndex]
+            guard let whole = slide.items.first(where: \.isTableFrame), let id = whole.tableID, let table = whole.tableNode?.descendant("tbl") else { print("  no table on this slide"); return }
+            func rows() -> String { table.all("tr").map { String(Int(($0.number("h") / 914400 * 100).rounded())) }.joined(separator: " ") }
+            let boxes = slide.items.filter { $0.cellTextOf == id }
+            let holder = boxes.last ?? slide.items.filter { $0.tableID == id && !$0.isTableFrame }.last!
+            let cell = boxes.isEmpty ? holder : presentation.cell(ofTextBox: holder, in: slide)!
+            print("  before: rows \(rows()), table bottom \(Int(whole.frame.maxY)), holder width \(Int(holder.frame.width)) of cell \(Int(cell.frame.width))")
+            if !boxes.isEmpty { presentation.widenCellText(holder, in: slide) }
+            print("  widened: holder width \(Int(holder.frame.width))")
+            presentation.updateText(holder, text: "Việc nhỏ cho hôm nay, ghi vào danh sách 3 việc mỗi sáng. Thêm một câu dài nữa để dòng này chắc chắn tràn sang dòng thứ hai và thứ ba của ô, không bị cắt ở đường viền dưới của ô bảng.")
+            presentation.fitTableRows(after: holder, in: slide)
+            print("  after:  rows \(rows()), table bottom \(Int(whole.frame.maxY)), last cell \(cell.frame.integral)")
+            let anchor = holder.anchor; holder.anchor = "t"
+            let layouts = layoutParagraphs(holder); holder.anchor = anchor
+            let bottom = holder.frame.minY + (layouts.last.map { $0.origin.y + $0.height } ?? 0) + holder.insets.bottom
+            print("  text bottom \(Int(bottom)) vs cell bottom \(Int(cell.frame.maxY)): contained \(bottom <= cell.frame.maxY + 1)")
+            print("  ext cy = \(Int(whole.tableNode?.child("xfrm")?.child("ext")?.number("cy") ?? 0)) sum of rows = \(Int(table.all("tr").reduce(0.0) { $0 + $1.number("h") }))")
+            return
+        }
         if ProcessInfo.processInfo.environment["TABLEPAD"] != nil {   // room inside table cells: margins in the XML, rows that grow, text boxes that follow
             let slide = presentation.slides[slideIndex]
             guard let whole = slide.items.first(where: \.isTableFrame), let id = whole.tableID, let table = whole.tableNode?.descendant("tbl") else { print("  no table on this slide"); return }

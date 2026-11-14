@@ -144,6 +144,7 @@ extension CanvasView {
     /// `point` (slide coordinates) puts the caret where the person double-clicked instead of at the end.
     func startEditing(selectContents: Bool = false, at point: CGPoint? = nil) {
         guard let item = selected, item.textBody != nil, editor == nil else { return }
+        if item.cellTextOf != nil, let slide { presentation?.widenCellText(item, in: slide) }   // the full cell width, not the trimmed one
         let view = makeEditor(for: item)
         view.finish = { [weak self] commit in self?.finishEditing(commit: commit) }
         if item.autoFit { view.onTextChange = { [weak self] in self?.fitEditor() } }
@@ -187,6 +188,10 @@ extension CanvasView {
             }
         }
         stopCaret()
+        if let item = selected, item.isTableCell && !item.isTableFrame || item.cellTextOf != nil, let slide {
+            presentation?.fitTableRows(after: item, in: slide)   // rows grow with the text (this also trims a split text box again)
+            if commit { onChanged?() }
+        }
         let editedCell = selected?.isTableCell == true ? selected : nil
         editor.removeFromSuperview(); self.editor = nil
         rebuild(); window?.makeFirstResponder(self)

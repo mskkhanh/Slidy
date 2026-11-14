@@ -22,7 +22,7 @@ extension Presentation {
     /// Gives every cell of the table the margins, grows the rows that need it, and moves the text boxes split out of the cells
     /// (see `splitCellText`) with them. Returns the bottom edge of the table in slide points, or nil when nothing could be done.
     @discardableResult
-    func padTable(_ tableID: String, in slide: Slide) -> CGFloat? {
+    func padTable(_ tableID: String, in slide: Slide, margins: Bool = true) -> CGFloat? {
         guard let whole = slide.items.first(where: { $0.isTableFrame && $0.tableID == tableID }), let node = whole.tableNode, let table = node.descendant("tbl") else { return nil }
         let cells = slide.items.filter { $0.tableID == tableID && !$0.isTableFrame }
         let rows = table.all("tr")
@@ -35,7 +35,7 @@ extension Presentation {
             if let at = cells.firstIndex(where: { $0.frame.insetBy(dx: -1, dy: -1).contains(center) }) { boxOf[at] = box }
         }
         let marginX = Self.tableMarginX, marginY = Self.tableMarginY
-        for tc in tcs {
+        for tc in tcs where margins {
             let properties: XMLElement
             if let existing = tc.child("tcPr") { properties = existing }
             else {
@@ -56,7 +56,7 @@ extension Presentation {
                 let holder = boxOf[index] ?? cell
                 let saved = (holder.frame, holder.insets, holder.anchor)
                 holder.frame.size.width = cell.frame.width
-                holder.insets = NSEdgeInsets(top: marginY / emu, left: marginX / emu, bottom: marginY / emu, right: marginX / emu)
+                if margins { holder.insets = NSEdgeInsets(top: marginY / emu, left: marginX / emu, bottom: marginY / emu, right: marginX / emu) }
                 holder.anchor = "t"
                 let layouts = layoutParagraphs(holder)
                 let bottom = (layouts.last.map { $0.origin.y + $0.height } ?? holder.insets.top) + holder.insets.bottom
@@ -77,7 +77,7 @@ extension Presentation {
         }
         for (at, box) in boxOf {
             box.updateFrame(cells[at].frame)
-            if let properties = box.textBody?.child("bodyPr") {
+            if margins, let properties = box.textBody?.child("bodyPr") {
                 properties.set("lIns", String(Int(marginX))); properties.set("rIns", String(Int(marginX)))
                 properties.set("tIns", String(Int(marginY))); properties.set("bIns", String(Int(marginY)))
                 properties.set("anchor", "ctr")
@@ -86,5 +86,26 @@ extension Presentation {
             trimTextBox(box)
         }
         return whole.frame.maxY
+    }
+
+    /// The cell a text box split out of a table sits over (nil for any other item).
+    func cell(ofTextBox box: SlideItem, in slide: Slide) -> SlideItem? {
+        guard let id = box.cellTextOf else { return nil }
+        let center = CGPoint(x: box.frame.midX, y: box.frame.midY)
+        return slide.items.first { $0.tableID == id && !$0.isTableFrame && $0.frame.insetBy(dx: -1, dy: -1).contains(center) }
+    }
+    /// Before editing: a text box split out of a cell was trimmed to its text, so it gets the whole cell width back and the
+    /// text wraps only at the cell's padding, not early.
+    func widenCellText(_ box: SlideItem, in slide: Slide) {
+        guard let cell = cell(ofTextBox: box, in: slide) else { return }
+        var frame = box.frame
+        frame.origin.x = cell.frame.minX; frame.size.width = cell.frame.width
+        box.updateFrame(frame)
+    }
+    /// After the text of a table cell (or of a text box split out of one) changed: the row grows so the cell contains its text,
+    /// and the rows below, the table frame and the split text boxes move down with it. Never makes a row shorter.
+    func fitTableRows(after item: SlideItem, in slide: Slide) {
+        guard let id = item.tableID ?? item.cellTextOf else { return }
+        padTable(id, in: slide, margins: false)
     }
 }
