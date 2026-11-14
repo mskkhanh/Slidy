@@ -264,12 +264,20 @@ extension Verification {
             guard numberEditor.string == "1.\tMột\n2.\tHai\n3.\tBa", numberEditor.numberedRows == [0, 1, 2], numberEditor.plainText == "Một\nHai\nBa" else { throw AppError.message("Editor does not show the numbers: \(numberEditor.string.debugDescription)") }
             numberEditor.string = "1.\tA\n1.\tB\n•\tC\n1.\tD\n1.\tE"; numberEditor.renumber()
             guard numberEditor.string == "1.\tA\n2.\tB\n•\tC\n1.\tD\n2.\tE" else { throw AppError.message("Renumbering is wrong: \(numberEditor.string.debugDescription)") }
-            guard InlineTextView.typedNumber("1") == 1, InlineTextView.typedNumber("3.") == 3, InlineTextView.typedNumber("a") == nil, InlineTextView.typedNumber("") == nil, InlineTextView.typedNumber("1234") == nil else { throw AppError.message("Typed number detection is wrong") }
-            // Typing: "1" + Space starts the list, Return continues it, Return on an empty item leaves it.
+            // Typing: "1" + Space is just text; in an existing numbered list Return continues it and Return on an empty item leaves it.
             let typing = InlineTextView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
             func key(_ code: UInt16, _ characters: String) { typing.keyDown(with: NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)!) }
             typing.insertText("1", replacementRange: typing.selectedRange()); key(49, " ")
-            guard typing.string == "1.\t" else { throw AppError.message("1 + Space did not start a numbered list: \(typing.string.debugDescription)") }
+            guard typing.string == "1" || typing.string == "1 " else { throw AppError.message("1 + Space must not start a numbered list: \(typing.string.debugDescription)") }
+            typing.insertText("2", replacementRange: typing.selectedRange()); key(49, " ")   // nor "12" + Space
+            guard !typing.string.contains("\t") else { throw AppError.message("A typed number started a list: \(typing.string.debugDescription)") }
+            typing.string = ""; typing.insertText("01", replacementRange: NSRange(location: 0, length: 0)); key(49, " ")   // nor "01" + Space
+            guard !typing.string.contains("\t") else { throw AppError.message("01 + Space started a list: \(typing.string.debugDescription)") }
+            typing.string = ""; typing.insertText("1.", replacementRange: NSRange(location: 0, length: 0)); key(49, " ")   // but "1." + Space does
+            guard typing.string == "1.\t" else { throw AppError.message("1. + Space did not start a numbered list: \(typing.string.debugDescription)") }
+            typing.string = ""; typing.insertText("-", replacementRange: NSRange(location: 0, length: 0)); key(49, " ")   // "-" + Space still starts a bullet list
+            guard typing.string == "•\t" else { throw AppError.message("- + Space no longer starts a bullet list: \(typing.string.debugDescription)") }
+            typing.string = "1.\t"; typing.setSelectedRange(NSRange(location: 3, length: 0))   // a numbered list that already exists keeps working
             typing.insertText("A", replacementRange: typing.selectedRange()); key(36, "\r")
             guard typing.string == "1.\tA\n2.\t" else { throw AppError.message("Return did not continue the numbering: \(typing.string.debugDescription)") }
             key(36, "\r")

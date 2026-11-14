@@ -208,14 +208,15 @@ final class InlineTextView: NSTextView {
         } else if event.characters == " ", selectedRange().length == 0, prefix == "-" {
             insertText("•\t", replacementRange: linePrefixRange)
         } else if event.characters == " ", selectedRange().length == 0, let number = Self.typedNumber(prefix) {
-            // "1" or "1." followed by a space starts a numbered list.
+            // "1." followed by a space starts a numbered list ("1" without the dot does not).
             insertText("\(number).\t", replacementRange: linePrefixRange)
         } else { super.keyDown(with: event) }
     }
-    /// "1" or "12." typed alone at the start of a line.
+    /// "1." or "12." typed alone at the start of a line (the dot is required).
     static func typedNumber(_ prefix: String) -> Int? {
-        let digits = prefix.hasSuffix(".") ? String(prefix.dropLast()) : prefix
-        guard !digits.isEmpty, digits.count < 3, digits.allSatisfy({ $0.isASCII && $0.isNumber }) else { return nil }
+        guard prefix.hasSuffix(".") else { return nil }
+        let digits = String(prefix.dropLast())
+        guard !digits.isEmpty, digits.count < 3, digits.first != "0", digits.allSatisfy({ $0.isASCII && $0.isNumber }) else { return nil }
         return Int(digits)
     }
 }
