@@ -29,6 +29,8 @@ extension AppDelegate {
         let play = NSMenu(title: "Present"); play.addItem(menuItem("From Current Slide", #selector(presentSlides), key: "f"))
         let wand = menuItem("Auto Fade and Fit Text Boxes", #selector(fadeAllSlides), key: "f"); wand.keyEquivalentModifierMask = [.command, .shift]
         play.addItem(wand)
+        let inWindow = menuItem("Present in Window", #selector(presentInWindow), key: "p"); inWindow.keyEquivalentModifierMask = [.command, .shift]
+        play.addItem(inWindow)
         let playItem = NSMenuItem(); playItem.submenu = play; menu.addItem(playItem)
         let view = NSMenu(title: "View")
         view.addItem(menuItem("Recent Files", #selector(showRecentFiles), key: "1"))

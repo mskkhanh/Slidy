@@ -10,9 +10,11 @@ final class SlideEditorWindow: NSWindow {
     var onEscape: (() -> Bool)?
     /// The slide thumbnail list: Return there adds a slide.
     weak var slideList: NSView?
+    /// While presenting inside this window the presentation canvas owns every key (only the menu shortcuts still work).
+    var inWindowShow = false
 
     override func sendEvent(_ event: NSEvent) {
-        if event.type == .keyDown, attachedSheet == nil, let onShortcut {
+        if event.type == .keyDown, attachedSheet == nil, !inWindowShow, let onShortcut {
             let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
             if modifiers.isEmpty, event.keyCode == 53, !(firstResponder is NSTextView), onEscape?() == true { return }
             if modifiers.isEmpty, [51, 117].contains(event.keyCode), let slideList, firstResponder === slideList {

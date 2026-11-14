@@ -34,6 +34,7 @@ enum Shortcuts {
         ]),
         ("Presenting", [
             ("⌘F · ⌘Enter", "Present"),
+            ("⇧⌘P", "Present in window · exit"),
             ("⌫ · ⌘↑", "Previous slide"),
             ("⌘↓", "Next slide")
         ])

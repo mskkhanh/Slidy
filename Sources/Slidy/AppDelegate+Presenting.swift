@@ -22,6 +22,32 @@ extension AppDelegate {
         showWindow = player; showCanvas = playerCanvas
         player.makeKeyAndOrderFront(nil); player.makeFirstResponder(playerCanvas)
     }
+    /// ⇧⌘P: presents inside the editor window (no full screen). A black layer covers every sidebar and top bar control;
+    /// nothing underneath is changed, so leaving puts it all back exactly as it was. Display only.
+    @objc func presentInWindow() {
+        if inWindowShow != nil { endShow(); return }
+        guard let presentation, !busy, showWindow == nil, window.attachedSheet == nil, let root = window.contentView else { return }
+        canvas.finishEditing(commit: true)
+        let cover = NSView(); cover.wantsLayer = true; cover.layer?.backgroundColor = NSColor.black.cgColor
+        cover.translatesAutoresizingMaskIntoConstraints = false
+        let playerCanvas = CanvasView(frame: root.bounds); playerCanvas.translatesAutoresizingMaskIntoConstraints = false
+        cover.addSubview(playerCanvas)
+        root.addSubview(cover, positioned: .above, relativeTo: nil)
+        NSLayoutConstraint.activate([
+            cover.leadingAnchor.constraint(equalTo: root.leadingAnchor), cover.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            cover.topAnchor.constraint(equalTo: root.topAnchor), cover.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            playerCanvas.leadingAnchor.constraint(equalTo: cover.leadingAnchor), playerCanvas.trailingAnchor.constraint(equalTo: cover.trailingAnchor),
+            playerCanvas.topAnchor.constraint(equalTo: cover.topAnchor), playerCanvas.bottomAnchor.constraint(equalTo: cover.bottomAnchor)
+        ])
+        showIndex = index
+        playerCanvas.display(presentation.slides[index], in: presentation, presenting: true)
+        playerCanvas.onNavigate = { [weak self] direction in self?.navigateShow(direction) }
+        playerCanvas.onJumpSlide = { [weak self] direction in self?.navigateShow(direction, complete: true) }
+        playerCanvas.onExit = { [weak self] in self?.endShow() }
+        showWindow = window; showCanvas = playerCanvas; inWindowShow = cover
+        (window as? SlideEditorWindow)?.inWindowShow = true
+        window.makeFirstResponder(playerCanvas)
+    }
     func navigateShow(_ direction: Int, complete: Bool = false) {
         guard let presentation else { return }
         var next = showIndex + direction
@@ -40,7 +66,11 @@ extension AppDelegate {
     }
     func endShow() {
         let last = showIndex
-        showWindow?.close(); showWindow = nil; showCanvas = nil; showNumber = nil; window.makeKeyAndOrderFront(nil)
+        if let cover = inWindowShow {
+            cover.removeFromSuperview(); inWindowShow = nil; showWindow = nil; showCanvas = nil
+            (window as? SlideEditorWindow)?.inWindowShow = false
+            window.makeFirstResponder(canvas)
+        } else { showWindow?.close(); showWindow = nil; showCanvas = nil; showNumber = nil; window.makeKeyAndOrderFront(nil) }
         refreshPresentingDot(old: last)
         // The editor continues on the slide the presentation ended on (not the one it started from).
         if let presentation, presentation.slides.indices.contains(last), last != index {

@@ -62,6 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTa
     var showWindow: NSWindow?
     var showCanvas: CanvasView?
     var showNumber: SlideNumberLabel?
+    var inWindowShow: NSView?
     var showIndex = 0
     var thumbnailCache = NSCache<NSNumber, NSImage>()
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -237,8 +238,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTa
         if let at = CommandLine.arguments.firstIndex(of: "--shortcuts"), CommandLine.arguments.count > at + 1 { Verification.shortcutsSheet(path: CommandLine.arguments[at + 1]); return }
         if let at = CommandLine.arguments.firstIndex(of: "--snap"), CommandLine.arguments.count > at + 2 { Verification.snap(arguments: Array(CommandLine.arguments[(at + 1)...])); return }
         if let at = CommandLine.arguments.firstIndex(of: "--drive"), CommandLine.arguments.count > at + 3 { Verification.drive(arguments: Array(CommandLine.arguments[(at + 1)...])); return }
-        if let at = CommandLine.arguments.firstIndex(of: "--select"), CommandLine.arguments.count > at + 3 { Verification.select(arguments: Array(CommandLine.arguments[(at + 1)...])); return }
         if let at = CommandLine.arguments.firstIndex(of: "--slidepaste"), CommandLine.arguments.count > at + 4 { Verification.slidePaste(arguments: Array(CommandLine.arguments[(at + 1)...])); return }
+        if let at = CommandLine.arguments.firstIndex(of: "--select"), CommandLine.arguments.count > at + 3 { Verification.select(arguments: Array(CommandLine.arguments[(at + 1)...])); return }
         if let at = CommandLine.arguments.firstIndex(of: "--hits"), CommandLine.arguments.count > at + 1 { Verification.hits(path: CommandLine.arguments[at + 1]); return }
         if let at = CommandLine.arguments.firstIndex(of: "--dump"), CommandLine.arguments.count > at + 1 { Verification.dump(path: CommandLine.arguments[at + 1]); return }
         if let at = CommandLine.arguments.firstIndex(of: "--memory"), CommandLine.arguments.count > at + 1 { Verification.memory(path: CommandLine.arguments[at + 1], mode: CommandLine.arguments.count > at + 2 ? CommandLine.arguments[at + 2] : "all"); return }
