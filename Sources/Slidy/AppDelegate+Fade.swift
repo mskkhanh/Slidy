@@ -71,6 +71,7 @@ extension AppDelegate {
         guard let presentation, !busy, showWindow == nil, window.attachedSheet == nil else { return }
         canvas.finishEditing(commit: true)
         let alert = NSAlert()
+        alert.window.animationBehavior = .none   // appears at once, without the system's zoom-in animation
         // Look first, so a click that changes nothing leaves no undo step behind.
         let needed = !slidesWithoutEffects(in: presentation).isEmpty
             || presentation.slides.contains { !presentation.tablesNeedingPadding(in: $0).isEmpty }
