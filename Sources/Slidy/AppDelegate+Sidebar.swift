@@ -5,6 +5,9 @@ import AppKit
 /// The table of the left column. It passes plain arrow keys to the delegate first, so ← → fold headings.
 final class SidebarTableView: NSTableView {
     var onKey: ((NSEvent) -> Bool)?
+    /// ⌘C in the slide list copies the selected slides.
+    var onCopy: (() -> Void)?
+    @objc func copy(_ sender: Any?) { onCopy?() }
     override func keyDown(with event: NSEvent) {
         if onKey?(event) == true { return }
         super.keyDown(with: event)
@@ -61,6 +64,7 @@ extension AppDelegate {
         sidebarResizeHandle.onEnd = { [weak self] in UserDefaults.standard.set(Double(self?.sidebarWidth ?? 174), forKey: "sidebarWidth") }
         // Keyboard and right-click menu of the list.
         table.onKey = { [weak self] event in self?.sidebarKey(event) ?? false }
+        table.onCopy = { [weak self] in self?.copySelectedSlides() }
         let menu = NSMenu(); menu.delegate = self
         table.menu = menu
     }

@@ -24,7 +24,8 @@ enum Shortcuts {
             ("⌘↑ / ⌘↓", "Previous / next slide"),
             ("⌘↑ / ⌘↓", "Move slide (list)"),
             ("⌘1 · ⌘E", "Recent files"),
-            ("⌘2", "Slides")
+            ("⌘2", "Slides"),
+            ("⌘C · ⌘V", "Copy · paste slides (list)")
         ]),
         ("View", [
             ("⌘S", "Hide / show sidebar"),

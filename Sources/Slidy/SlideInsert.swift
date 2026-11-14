@@ -20,7 +20,7 @@ extension Presentation {
         }
         return nil
     }
-    private func nextSlideNumber() -> Int {
+    func nextSlideNumber() -> Int {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent("ppt/slides").path)) ?? []
         let numbers = names.compactMap { name -> Int? in
             guard name.hasPrefix("slide"), name.hasSuffix(".xml") else { return nil }

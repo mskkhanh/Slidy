@@ -58,6 +58,7 @@ Sources/Slidy/
   AppDelegate.swift              window, state, launch/quit
   AppDelegate+Menus.swift        menu bar, toolbar and sidebar buttons, shortcut sheet
   AppDelegate+SlideList.swift    left column: thumbnails and recent files
+  SlideClipboard.swift, AppDelegate+SlideClipboard.swift copy and paste of slides between files
   AppDelegate+RecentGroups.swift headings in the recent files list: storage, filter, drag and drop
   AppDelegate+SidebarCells.swift the rows of the recent files list
   AppDelegate+Sidebar.swift      sidebar width, filter box, right-click menu, keyboard, pins

@@ -58,6 +58,8 @@ extension AppDelegate {
             let item = NSMenuItem(title: title, action: action, keyEquivalent: ""); item.target = self; item.isEnabled = enabled; return item
         }
         let many = rows.count > 1
+        menu.addItem(entry(many ? "Copy \(rows.count) Slides" : "Copy", #selector(copySelectedSlides)))
+        menu.addItem(entry("Paste", #selector(pasteSlidesAfterSelection), enabled: SlideClipboard.read() != nil))
         menu.addItem(entry(many ? "Duplicate \(rows.count) Slides" : "Duplicate", #selector(duplicateSelectedSlides)))
         menu.addItem(entry(rows.allSatisfy { presentation.slides[$0].isHidden } ? "Show" : "Hide", #selector(toggleHideSelectedSlides)))
         menu.addItem(.separator())

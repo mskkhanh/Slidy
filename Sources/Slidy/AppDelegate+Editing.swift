@@ -38,7 +38,10 @@ extension AppDelegate {
         // Any other text being edited (the filter box, a name, the link field) takes the paste itself.
         if let text = window.firstResponder as? NSTextView, text.isEditable { text.pasteAsPlainText(nil); return }
         guard let presentation, !busy, showWindow == nil else { return }
+        // The slide list has the focus: copied slides go in after the selected slide.
+        if window.firstResponder === table, !showingRecents, SlideClipboard.read() != nil { pasteSlidesAfterSelection(); return }
         if let payload = ObjectClipboard.read(), let slide = canvas.slide { pasteObjects(payload, into: slide, in: presentation); return }
+        if !showingRecents, SlideClipboard.read() != nil { pasteSlidesAfterSelection(); return }
         let clipboard = NSPasteboard.general
         do {
             let urls = clipboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
