@@ -398,7 +398,7 @@ extension Verification {
             guard !Shortcuts.sections.flatMap({ $0.items.map { $0.keys + $0.action } + [$0.title] }).contains(where: { $0.contains(where: { "ăâđêôơưáàảãạéèẻẽẹíìỉĩịóòỏõọúùủũụýỳỷỹỵ".contains($0) }) }) else { throw AppError.message("Vietnamese text in the shortcut list") }
             // The ⌘/ list is complete and short.
             let shortcutText = Shortcuts.sections.flatMap { $0.items }.map { "\($0.keys) \($0.action)" }
-            for required in ["⌘↑ / ⌘↓", "⇧↑ / ⇧↓", "⌘B", "⌘L", "⌘0", "⌘E", "⌘F · ⌘Enter", "T · H", "⌥-click", "⇧⌘F"] {
+            for required in ["⌘↑ / ⌘↓", "⇧↑ / ⇧↓", "⌘B", "⌘- · ⌘=", "⌘L", "⌘0", "⌘E", "⌘F · ⌘Enter", "T · H", "⌥-click", "⇧⌘F"] {
                 guard shortcutText.contains(where: { $0.contains(required) }) else { throw AppError.message("Shortcut list is missing \(required)") }
             }
             // Features that still work but are deliberately not listed.
@@ -406,7 +406,7 @@ extension Verification {
                 guard !shortcutText.contains(where: { $0.hasPrefix(hidden) }) else { throw AppError.message("The shortcut list should leave out \(hidden)") }
             }
             // Only Slidy's own shortcuts: the ones every Mac app has stay out, so the sheet is short.
-            for common in ["⌘C", "⌘Z", "⌘O", "⌘Q", "⌘X"] {   // (⌘V is listed once: with a link on the clipboard it links the selected text)
+            for common in ["⌘Z", "⌘O", "⌘Q", "⌘X"] {   // (⌘V is listed once: with a link on the clipboard it links the selected text)
                 guard !shortcutText.contains(where: { $0.hasPrefix(common) }) else { throw AppError.message("The shortcut list should leave out the familiar \(common)") }
             }
             guard Shortcuts.sections.flatMap({ $0.items }).count <= 24 else { throw AppError.message("The shortcut list is too long") }

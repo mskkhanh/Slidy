@@ -73,7 +73,7 @@ extension Presentation {
         if let first = fresh.first { whole.frame = first.frame }
         for (old, new) in zip(cells, fresh.dropFirst()) {
             old.frame = new.frame
-            configureText(old); old.insets = new.insets
+            configureText(old); old.insets = new.insets; old.anchor = new.anchor
         }
         for (at, box) in boxOf {
             box.updateFrame(cells[at].frame)

@@ -436,6 +436,59 @@ extension Verification {
             print("  after undo: text boxes \(restored.items.filter { $0.cellTextOf == id }.count), cell texts back \(restored.items.filter { $0.tableID == id && !$0.isTableFrame }.map(\.text).filter { !$0.isEmpty } == cellTexts), picture differs by \(Self.differing(before, shot())) pixels")
             return
         }
+        if ProcessInfo.processInfo.environment["FONTSIZE"] != nil {   // ⌘= / ⌘- step the font size: selected objects, selected text, whole box
+            let slide = presentation.slides[slideIndex]
+            let n = delegate.window.windowNumber
+            func shot(_ name: String) {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+                guard let content = delegate.window.contentView, let bitmap = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
+                content.cacheDisplay(in: content.bounds, to: bitmap)
+                try? bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: arguments[0] + "." + name + ".png"))
+            }
+            if let table = slide.items.first(where: { $0.isTableFrame })?.tableID {   // a selected table: every cell steps, rows grow
+                func cells() -> [SlideItem] { slide.items.filter { ($0.tableID == table || $0.cellTextOf == table) && !$0.text.isEmpty } }
+                func sizes() -> [Int] { cells().map { Int((($0.paragraphs.first?.text.attribute(.font, at: 0, effectiveRange: nil) as? NSFont)?.pointSize) ?? 0) } }
+                func height() -> Int { Int(slide.items.first { $0.isTableFrame && $0.tableID == table }!.frame.height) }
+                delegate.canvas.select(slide.items.filter { $0.tableID == table || $0.cellTextOf == table })
+                print("  table before: sizes \(sizes()) height \(height())"); shot("table0")
+                for _ in 0..<2 { _ = NSApp.mainMenu?.performKeyEquivalent(with: NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.command], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: n, context: nil, characters: "=", charactersIgnoringModifiers: "=", isARepeat: false, keyCode: 24)!) }
+                print("  table ⌘= twice: sizes \(sizes()) height \(height()), anchors \(Set(cells().map(\.anchor)))"); shot("table1")
+                return
+            }
+            guard let item = slide.items.first(where: { $0.canMove && $0.text.count > 8 }) else { print("  no text"); return }
+            func command(_ key: String) { _ = NSApp.mainMenu?.performKeyEquivalent(with: NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.command], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: n, context: nil, characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: 0)!) }
+            func state(_ i: SlideItem) -> String {
+                (i.textBody?.all("p") ?? []).map { p in "ln=\(p.child("pPr")?.child("lnSpc")?.child("spcPts")?.attr("val") ?? "-") " + p.all("r").map { "[\(($0.child("t")?.stringValue ?? "").prefix(10))|\($0.child("rPr")?.attr("sz") ?? "-")]" }.joined() }.joined(separator: " / ") + " frame \(Int(i.frame.width))x\(Int(i.frame.height))"
+            }
+            func saved(_ id: String) -> String {
+                RunLoop.current.run(until: Date().addingTimeInterval(2.0))
+                guard let file = try? Presentation(url: URL(fileURLWithPath: arguments[0])), let again = file.slides[slideIndex].items.first(where: { $0.id == id }) else { return "file did not open" }
+                return state(again)
+            }
+            func current() -> SlideItem { slide.items.first { $0.id == item.id }! }
+            print("  before:          \(state(item))")
+            delegate.canvas.select([item]); command("="); print("  ⌘= on object:    \(state(current()))")
+            print("  saved:           \(saved(item.id))")
+            command("-"); print("  ⌘- on object:    \(state(current()))")
+            delegate.canvas.selected = current(); delegate.canvas.startEditing()
+            let skip = InlineTextView.marker(in: delegate.canvas.editor?.string ?? "")?.length ?? 0
+            delegate.canvas.editor?.setSelectedRange(NSRange(location: skip + 2, length: 4))
+            command("="); command("="); shot("editing"); delegate.canvas.finishEditing(commit: true); shot("committed")
+            print("  ⌘= twice, 4 chars: \(state(current()))")
+            print("  saved:           \(saved(item.id))")
+            delegate.canvas.selected = current(); delegate.canvas.startEditing()
+            delegate.canvas.editor?.setSelectedRange(NSRange(location: (delegate.canvas.editor!.string as NSString).length, length: 0))
+            command("="); delegate.canvas.editor?.insertText(" more", replacementRange: delegate.canvas.editor!.selectedRange())
+            delegate.canvas.finishEditing(commit: true)
+            print("  ⌘= no selection, then typing: \(state(current()))")
+            let others = slide.items.filter { $0.canMove && !$0.text.isEmpty }
+            delegate.canvas.select(others); let before = others.map { state($0) }; command("="); command("-")
+            print("  \(others.count) objects selected, ⌘= then ⌘-: unchanged \(before == others.map { state($0) })")
+            command("="); for (a, b) in zip(before, others) { print("    \(a)\n    -> \(state(b))") }
+            for _ in 0..<20 where delegate.undo.canUndo { delegate.undo.undo() }
+            print("  after undo:      \(state(current()))")
+            return
+        }
         if ProcessInfo.processInfo.environment["BOLD"] != nil {   // ⌘B on selected text while editing; ⌘S and the sidebar buttons
             let slide = presentation.slides[slideIndex]
             guard let item = slide.items.first(where: { $0.canMove && $0.text.count > 8 }) else { print("  no text"); return }

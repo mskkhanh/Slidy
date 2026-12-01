@@ -32,6 +32,74 @@ final class InlineTextView: NSTextView {
         guard let storage = textStorage, index < storage.length else { return false }
         return (storage.attribute(Self.boldKey, at: index, effectiveRange: nil) as? Bool) ?? Self.isBold(storage.attribute(.font, at: index, effectiveRange: nil) as? NSFont)
     }
+    // MARK: Font size
+    /// Set once ⌘- / ⌘= changed something, so the run sizes are written back when editing ends.
+    private(set) var sizeEdited = false
+    private func size(at index: Int) -> CGFloat {
+        guard let storage = textStorage, index >= 0, index < storage.length else { return (typingAttributes[.font] as? NSFont)?.pointSize ?? 22 }
+        return (storage.attribute(.font, at: index, effectiveRange: nil) as? NSFont)?.pointSize ?? 22
+    }
+    private func stepped(_ font: NSFont, up: Bool) -> NSFont { NSFontManager.shared.convert(font, toSize: FontSize.step(font.pointSize, up: up)) }
+    /// One ladder step for the selected text, or for the whole box without a selection. Line heights follow.
+    func stepFontSize(up: Bool) {
+        guard let storage = textStorage else { return }
+        let selection = selectedRange()
+        let all = NSRange(location: 0, length: storage.length)
+        var range = selection.length > 0 ? selection : all
+        let typing = typingAttributes
+        // A list marker follows the first letter of its line.
+        let text = string as NSString
+        let first = text.lineRange(for: NSRange(location: range.location, length: 0))
+        if let marker = Self.marker(in: text.substring(with: first)), range.location <= first.location + marker.length {
+            range = NSUnionRange(range, NSRange(location: first.location, length: 0))
+        }
+        if range.length > 0, shouldChangeText(in: all, replacementString: nil) {
+            var lineRanges: [NSRange] = [], location = 0
+            for line in lines {
+                let length = (line as NSString).length
+                lineRanges.append(NSRange(location: location, length: min(length + 1, storage.length - location)))
+                location += length + 1
+            }
+            func largest(_ line: NSRange) -> CGFloat {
+                let sizes = (line.location..<NSMaxRange(line)).filter { text.character(at: $0) != 10 }.map { size(at: $0) }
+                return sizes.max() ?? size(at: line.location)
+            }
+            let before = lineRanges.map(largest)
+            storage.beginEditing()
+            storage.enumerateAttribute(.font, in: range) { value, part, _ in
+                if let font = value as? NSFont { storage.addAttribute(.font, value: stepped(font, up: up), range: part) }
+            }
+            for (line, old) in zip(lineRanges, before) where line.length > 0 && old > 0 {
+                let ratio = largest(line) / old
+                guard abs(ratio - 1) > 0.001, let style = (storage.attribute(.paragraphStyle, at: line.location, effectiveRange: nil) as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle else { continue }
+                style.minimumLineHeight *= ratio; style.maximumLineHeight *= ratio; style.paragraphSpacingBefore *= ratio
+                storage.addAttribute(.paragraphStyle, value: style, range: line)
+            }
+            storage.endEditing()
+            sizeEdited = true
+            didChangeText()
+        }
+        // What is typed next: bigger or smaller too when the whole box changed (or the box is still empty).
+        if selection.length == 0, let font = typing[.font] as? NSFont {
+            var attributes = typing
+            attributes[.font] = stepped(font, up: up)
+            if storage.length > 0, let style = storage.attribute(.paragraphStyle, at: min(selection.location, storage.length - 1), effectiveRange: nil) { attributes[.paragraphStyle] = style }
+            typingAttributes = attributes
+            sizeEdited = true
+        }
+        needsDisplay = true
+    }
+    /// The size of every character of every line.
+    var fontSizes: [[CGFloat]] { perCharacter { size(at: $0) } }
+    /// The size of each empty line (what is typed there would get it).
+    var emptyLineSizes: [Int: CGFloat] {
+        var result: [Int: CGFloat] = [:], location = 0
+        for (index, line) in lines.enumerated() {
+            if line.isEmpty { result[index] = size(at: location) }
+            location += (line as NSString).length + 1
+        }
+        return result
+    }
     /// A value for every character of every line, list markers left out (same lines as `plainText`).
     private func perCharacter<T>(_ value: (Int) -> T) -> [[T]] {
         var location = 0

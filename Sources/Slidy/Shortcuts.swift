@@ -17,6 +17,7 @@ enum Shortcuts {
         ]),
         ("Text", [
             ("⌘B", "Bold"),
+            ("⌘- · ⌘=", "Smaller · bigger text"),
             ("⌘V", "Paste a link onto text"),
             ("⌘K", "Link · Filter files")
         ]),

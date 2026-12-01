@@ -23,6 +23,8 @@ extension AppDelegate {
         edit.addItem(.separator())
         edit.addItem(menuItem("Group / Ungroup Fade", #selector(toggleFadeGroup), key: "g"))
         edit.addItem(menuItem("Bold", #selector(toggleBold), key: "b"))
+        edit.addItem(menuItem("Increase Font Size", #selector(increaseFontSize), key: "="))
+        edit.addItem(menuItem("Decrease Font Size", #selector(decreaseFontSize), key: "-"))
         let insert = NSMenu(title: "Insert")
         insert.addItem(menuItem("Text · T", #selector(addText))); insert.addItem(menuItem("Heading · H", #selector(addHeading))); insert.addItem(menuItem("Bullet List", #selector(addList))); insert.addItem(menuItem("Picture…", #selector(addImage))); insert.addItem(menuItem("Link…", #selector(linkOrFilter), key: "k"))
         let insertItem = NSMenuItem(); insertItem.submenu = insert; menu.addItem(insertItem)
