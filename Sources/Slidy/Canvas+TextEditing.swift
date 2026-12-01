@@ -178,11 +178,12 @@ extension CanvasView {
             let existingNumbered = Set(item.paragraphs.indices.filter { item.paragraphs[$0].isNumbered })
             let bullets = editor.bulletRows, numbered = editor.numberedRows
             let text = editor.plainText
-            if text != item.text || bullets != existingBullets || numbered != existingNumbered || editor.boldEdited || editor.linkEdited || editor.sizeEdited {
+            if text != item.text || bullets != existingBullets || numbered != existingNumbered || editor.boldEdited || editor.italicEdited || editor.linkEdited || editor.sizeEdited {
                 onWillEdit?()
                 let steps = item.revealParagraphs.map(\.xmlIndex)
                 presentation?.updateText(item, text: text, bulletRows: bullets, numberedRows: numbered)
                 if editor.boldEdited { presentation?.applyBold(item, flags: editor.boldFlags) }
+                if editor.italicEdited { presentation?.applyItalic(item, flags: editor.italicFlags) }
                 if editor.linkEdited { presentation?.applyLinks(item, addresses: editor.linkAddresses) }
                 if editor.sizeEdited { presentation?.applySizes(item, sizes: editor.fontSizes, ends: editor.emptyLineSizes) }
                 if !existingBullets.isEmpty || !bullets.isEmpty { slide?.timingDirty = true }

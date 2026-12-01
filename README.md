@@ -14,6 +14,7 @@ A small, fast macOS app for viewing, lightly editing and presenting `.pptx` slid
 - ⌥⌘↑ / ⌥⌘↓ move the selected object one layer forward / backward per press (a table moves as a whole).
 - ⌘G groups the selected Fade effects (one number, link icon); ⇧↑/⇧↓ reorders them (⌘↑/↓ switches slides); ⌘↑/↓ switches slides (or, with the slide list focused, moves the selected slide up/down in the deck); ⌘S hides / shows the sidebar (three small buttons at its top right: recent files, slides, hide / show; the last stays visible when the sidebar is collapsed).
 - ⌘B makes the selected text bold (or the whole text of the selected objects).
+- ⌘I turns italic on / off for the selected text (the whole box without a selection), or for all the text of the selected objects; off only when everything is italic already. Fonts without an italic face are slanted.
 - ⌘= / ⌘- make the font one size bigger / smaller (8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48, 54, 60, 66, 72, 80, 88, 96): the selected text while editing (the whole box without a selection), or all the text of the selected objects. Line spacing follows and the box grows to fit.
 - Pinch to zoom around the pointer (⌘0 fits the slide); moving or resizing objects shows alignment guides that snap to other objects and the slide edges/centre (hold ⌘ to move freely).
 - Press Delete (⌫) in the slide list to delete the selected slide (notes and unused media go too; ⌘Z restores everything).

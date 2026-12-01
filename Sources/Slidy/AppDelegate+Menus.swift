@@ -23,6 +23,7 @@ extension AppDelegate {
         edit.addItem(.separator())
         edit.addItem(menuItem("Group / Ungroup Fade", #selector(toggleFadeGroup), key: "g"))
         edit.addItem(menuItem("Bold", #selector(toggleBold), key: "b"))
+        edit.addItem(menuItem("Italic", #selector(toggleItalic), key: "i"))
         edit.addItem(menuItem("Increase Font Size", #selector(increaseFontSize), key: "="))
         edit.addItem(menuItem("Decrease Font Size", #selector(decreaseFontSize), key: "-"))
         let insert = NSMenu(title: "Insert")
@@ -107,6 +108,23 @@ extension AppDelegate {
         let allBold = items.allSatisfy { $0.paragraphs.allSatisfy { bold($0).allSatisfy { $0 } } }
         checkpoint()
         for item in items { presentation.applyBold(item, flags: item.paragraphs.map { Array(repeating: !allBold, count: $0.text.length) }) }
+        canvas.rebuild(); didChange()
+    }
+    /// ⌘I: italic on / off while editing (see the editor), or for all the text of the selected objects.
+    @objc func toggleItalic() {
+        guard showWindow == nil, !canvas.presenting, window.attachedSheet == nil else { return }
+        if let editor = canvas.editor {
+            editor.toggleItalic()
+            canvas.fitEditor(); canvas.updateCaret(restartBlink: true)
+            return
+        }
+        guard let presentation, !busy else { return }
+        let items = canvas.selection.filter { $0.textBody != nil && !$0.text.isEmpty && !$0.inherited }
+        guard !items.isEmpty else { NSSound.beep(); return }
+        let allItalic = items.allSatisfy { $0.paragraphs.allSatisfy { paragraph in
+            (0..<paragraph.text.length).allSatisfy { Italic.isOn(paragraph.text.attributes(at: $0, effectiveRange: nil)) } } }
+        checkpoint()
+        for item in items { presentation.applyItalic(item, flags: item.paragraphs.map { Array(repeating: !allItalic, count: $0.text.length) }) }
         canvas.rebuild(); didChange()
     }
     /// ⌘B: the left column slides out to the left (and back in) while the slide area grows and shrinks with it.

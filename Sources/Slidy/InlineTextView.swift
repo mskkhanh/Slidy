@@ -2,7 +2,7 @@ import AppKit
 import CoreText
 import QuartzCore
 
-/// The inline text editor used on the slide: list markers, numbering, bold, and drawing that keeps accents whole.
+/// The inline text editor used on the slide: list markers, numbering, bold, italic, and drawing that keeps accents whole.
 final class InlineTextView: NSTextView {
     var finish: ((Bool) -> Void)?
     var onTextChange: (() -> Void)?
@@ -24,6 +24,10 @@ final class InlineTextView: NSTextView {
             storage.addAttribute(.font, value: allBold ? manager.convert(font, toNotHaveTrait: .boldFontMask) : manager.convert(font, toHaveTrait: .boldFontMask), range: part)
         }
         storage.addAttribute(Self.boldKey, value: !allBold, range: range)
+        // A slanted or italic part stays italic in its new weight.
+        var italic: [NSRange] = []
+        storage.enumerateAttributes(in: range) { attributes, part, _ in if Italic.isOn(attributes) { italic.append(part) } }
+        for part in italic { Italic.set(true, in: storage, range: part) }
         storage.endEditing()
         boldEdited = true
         needsDisplay = true; onTextChange?()
@@ -32,6 +36,46 @@ final class InlineTextView: NSTextView {
         guard let storage = textStorage, index < storage.length else { return false }
         return (storage.attribute(Self.boldKey, at: index, effectiveRange: nil) as? Bool) ?? Self.isBold(storage.attribute(.font, at: index, effectiveRange: nil) as? NSFont)
     }
+    // MARK: Italic
+    /// Set once ⌘I changed something, so the run styles are written back when editing ends.
+    private(set) var italicEdited = false
+    private func italic(at index: Int) -> Bool {
+        guard let storage = textStorage, index < storage.length else { return false }
+        return Italic.isOn(storage.attributes(at: index, effectiveRange: nil))
+    }
+    /// ⌘I: italic on / off for the selected text, or for the whole box (and what is typed next) without a selection.
+    /// Off only when every letter is italic already; list markers and line breaks do not count.
+    func toggleItalic() {
+        guard let storage = textStorage else { return }
+        let selection = selectedRange()
+        let all = NSRange(location: 0, length: storage.length)
+        let range = selection.length > 0 ? selection : all
+        var letters = IndexSet(), location = 0
+        for line in lines {
+            let length = (line as NSString).length, skip = Self.marker(in: line)?.length ?? 0
+            letters.insert(integersIn: (location + skip)..<(location + length))
+            location += length + 1
+        }
+        let chosen = letters.intersection(IndexSet(integersIn: range.location..<NSMaxRange(range)))
+        let on = chosen.isEmpty ? !Italic.isOn(typingAttributes) : !chosen.allSatisfy { italic(at: $0) }
+        var typing = typingAttributes
+        if range.length > 0 {
+            guard shouldChangeText(in: range, replacementString: nil) else { return }
+            storage.beginEditing()
+            Italic.set(on, in: storage, range: range)
+            storage.endEditing()
+            didChangeText()
+        }
+        if selection.length == 0 {
+            Italic.set(on, in: &typing)
+            typingAttributes = typing
+        }
+        italicEdited = true
+        needsDisplay = true
+    }
+    /// Italic on / off for every character of every line.
+    var italicFlags: [[Bool]] { perCharacter { italic(at: $0) } }
+
     // MARK: Font size
     /// Set once ⌘- / ⌘= changed something, so the run sizes are written back when editing ends.
     private(set) var sizeEdited = false

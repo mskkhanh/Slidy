@@ -1,6 +1,6 @@
 import AppKit
 
-/// Changing the text of an object: content, list markers and spacing, bold.
+/// Changing the text of an object: content, list markers and spacing, bold and italic.
 extension Presentation {
     func updateText(_ item: SlideItem, text: String, bulletRows: Set<Int>? = nil, numberedRows: Set<Int>? = nil) {
         guard let body = item.textBody else { return }
@@ -109,7 +109,10 @@ extension Presentation {
         return changed
     }
     /// Writes bold on / off per character (`flags[paragraph][utf16 offset]`) into the runs, splitting runs where it changes.
-    func applyBold(_ item: SlideItem, flags: [[Bool]]) {
+    func applyBold(_ item: SlideItem, flags: [[Bool]]) { applyRunFlag("b", item, flags: flags) }
+    /// The same for italic on / off.
+    func applyItalic(_ item: SlideItem, flags: [[Bool]]) { applyRunFlag("i", item, flags: flags) }
+    private func applyRunFlag(_ name: String, _ item: SlideItem, flags: [[Bool]]) {
         guard let body = item.textBody else { return }
         for (index, paragraph) in body.all("p").enumerated() where index < flags.count {
             let line = flags[index]
@@ -121,9 +124,9 @@ extension Presentation {
                 defer { offset += length }
                 guard length > 0 else { continue }
                 let part = Array(line[offset..<(offset + length)])
-                func mark(_ element: XMLElement, _ bold: Bool) {
+                func mark(_ element: XMLElement, _ on: Bool) {
                     let properties = element.child("rPr") ?? { let created = fragment("<a:rPr/>"); element.insertChild(created, at: 0); return created }()
-                    properties.set("b", bold ? "1" : "0")
+                    properties.set(name, on ? "1" : "0")
                 }
                 if run.localName != "r" || part.allSatisfy({ $0 == part[0] }) { mark(run, part[0]); continue }
                 let text = (run.child("t")?.textContent ?? "") as NSString
@@ -139,6 +142,9 @@ extension Presentation {
                 }
             }
         }
-        configureText(item); fitFrame(item)
+        let cell = (item.anchor, item.insets)
+        configureText(item)
+        if item.isTableCell { (item.anchor, item.insets) = cell }   // a cell's alignment and margins live on the cell, not its text body
+        fitFrame(item)
     }
 }

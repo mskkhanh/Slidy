@@ -489,6 +489,38 @@ extension Verification {
             print("  after undo:      \(state(current()))")
             return
         }
+        if ProcessInfo.processInfo.environment["ITALIC"] != nil {   // ⌘I: selected text, whole box without a selection, selected objects
+            let slide = presentation.slides[slideIndex]
+            guard let item = slide.items.first(where: { $0.canMove && $0.text.count > 8 }) else { print("  no text"); return }
+            func runs(_ i: SlideItem) -> String { (i.textBody?.all("p").first?.all("r") ?? []).map { "[\($0.child("t")?.stringValue ?? "")|i=\($0.child("rPr")?.attr("i") ?? "-")]" }.joined() }
+            let n = delegate.window.windowNumber
+            func command() { _ = NSApp.mainMenu?.performKeyEquivalent(with: NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.command], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: n, context: nil, characters: "i", charactersIgnoringModifiers: "i", isARepeat: false, keyCode: 34)!) }
+            func shot(_ name: String) {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+                guard let content = delegate.window.contentView, let bitmap = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
+                content.cacheDisplay(in: content.bounds, to: bitmap)
+                try? bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: arguments[0] + "." + name + ".png"))
+            }
+            func edit(_ location: Int, _ length: Int) {
+                delegate.canvas.selected = item; delegate.canvas.startEditing()
+                let skip = InlineTextView.marker(in: delegate.canvas.editor?.string ?? "")?.length ?? 0
+                delegate.canvas.editor?.setSelectedRange(NSRange(location: skip + location, length: length))
+            }
+            print("  before: \(runs(item))")
+            edit(2, 4); command(); shot("italic-editing"); delegate.canvas.finishEditing(commit: true)
+            print("  ⌘I on characters 2–5: \(runs(item))")
+            RunLoop.current.run(until: Date().addingTimeInterval(2.0))
+            if let saved = try? Presentation(url: URL(fileURLWithPath: arguments[0])), let again = saved.slides[slideIndex].items.first(where: { $0.id == item.id }) {
+                print("  saved file: \(runs(again))")
+            }
+            edit(2, 4); command(); delegate.canvas.finishEditing(commit: true)
+            print("  ⌘I again (off): \(runs(item))")
+            edit(3, 0); command(); delegate.canvas.finishEditing(commit: true)
+            print("  ⌘I with only a caret (whole box): \(runs(item))")
+            delegate.canvas.select([item]); shot("italic-object"); command(); print("  ⌘I on the object (off): \(runs(item))")
+            command(); print("  ⌘I on the object (on): \(runs(item))")
+            return
+        }
         if ProcessInfo.processInfo.environment["BOLD"] != nil {   // ⌘B on selected text while editing; ⌘S and the sidebar buttons
             let slide = presentation.slides[slideIndex]
             guard let item = slide.items.first(where: { $0.canMove && $0.text.count > 8 }) else { print("  no text"); return }

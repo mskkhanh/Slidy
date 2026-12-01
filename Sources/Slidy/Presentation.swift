@@ -279,8 +279,9 @@ final class Presentation {
         var font = NSFont(name: family, size: size)
         if font == nil { missingFonts.insert(family); font = NSFont.systemFont(ofSize: size) }
         if value("b") == "1" { font = NSFontManager.shared.convert(font!, toHaveTrait: .boldFontMask) }
-        if value("i") == "1" { font = NSFontManager.shared.convert(font!, toHaveTrait: .italicFontMask) }
-        return [.font: font!, .foregroundColor: color(properties?.child("solidFill")) ?? color(fallback?.child("solidFill")) ?? colors["dk1"] ?? .black, .kern: (Double(value("spc") ?? "0") ?? 0) / 100]
+        var result: [NSAttributedString.Key: Any] = [.font: font!, .foregroundColor: color(properties?.child("solidFill")) ?? color(fallback?.child("solidFill")) ?? colors["dk1"] ?? .black, .kern: (Double(value("spc") ?? "0") ?? 0) / 100]
+        if value("i") == "1" { Italic.set(true, in: &result) }
+        return result
     }
     func parseTable(_ node: XMLElement) -> [SlideItem] {
         guard let table = node.descendant("tbl"), let transform = node.child("xfrm") else { return [] }
