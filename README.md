@@ -8,6 +8,7 @@ A small, fast macOS app for viewing, lightly editing and presenting `.pptx` slid
 - Edits save straight into the original file. Quit is instant, and the app reopens the last file at the last slide.
 - Every bullet and numbered list always uses one standard line spacing (line height 1.94 × the font size): applied automatically when a deck is opened and whenever a slide is shown, and saved by autosave.
 - Add and edit text, headings, bullet and numbered lists (type `-` + Space for a bullet list; typing `1` + Space is plain text; Insert > Bullet List and the list menus make the others) and images (inserted pictures get slightly rounded corners).
+- While presenting, a faded box with several paragraphs reveals one paragraph per Enter, like a list (group it with ⌘G to show it at once).
 - Fade animations with numbered order badges on the slide: select an object and press ⇧↑ / ⇧↓ to reorder; ⌘H shows or hides the numbers (remembered).
 - F on a table fades the table in first, then the text of each cell, left to right and top to bottom. A .pptx table can only be animated as a whole, so each cell's text moves into its own text box over the cell (the slide looks the same; the group still selects, moves and deletes together; ⌘Z undoes it).
 - ⌥⌘↑ / ⌥⌘↓ move the selected object one layer forward / backward per press (a table moves as a whole).

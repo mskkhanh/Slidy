@@ -78,7 +78,13 @@ final class SlideItem {
     }
     var duration = defaultFadeDuration
     var fadeGroup: String?
-    var fadesByParagraph: Bool { hasList && fadeGroup == nil }
+    /// The paragraphs that each take their own step: every list item, otherwise every paragraph with something to read.
+    var revealParagraphs: [Paragraph] {
+        let list = hasList
+        return paragraphs.filter { list ? !$0.text.string.isEmpty : !$0.text.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+    /// A list, or a box of several paragraphs, fades one paragraph at a time (unless grouped).
+    var fadesByParagraph: Bool { fadeGroup == nil && (hasList || revealParagraphs.count > 1) }
     var paragraphDurations: [Int: Double] = [:]
     func fadeDuration(for paragraph: Int?) -> Double { paragraph.flatMap { paragraphDurations[$0] } ?? duration }
     var order = 0
@@ -131,7 +137,7 @@ final class Slide {
     var fadeSequence: [[(item: SlideItem, paragraph: Int?)]] {
         fadeGroups.flatMap { group -> [[(SlideItem, Int?)]] in
             if group.count == 1, let item = group.first, item.fadesByParagraph {
-                return item.paragraphs.filter { !$0.text.string.isEmpty }.map { [(item, $0.xmlIndex)] }
+                return item.revealParagraphs.map { [(item, $0.xmlIndex)] }
             }
             return [group.map { ($0, nil) }]
         }

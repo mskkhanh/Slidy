@@ -207,7 +207,8 @@ final class Presentation {
                     }
                 }
             }
-            for group in slide.fadeGroups where group.count == 1 && !group[0].hasList {
+            // A lone effect is no group: the box fades by paragraph. Lists and table cell text saved as one step stay so.
+            for group in slide.fadeGroups where group.count == 1 && !group[0].hasList && group[0].cellTextOf == nil {
                 group[0].fadeGroup = nil
             }
             if !timing.descendants("anim").isEmpty || timing.descendants("animEffect").contains(where: { $0.attr("filter") != "fade" }) {

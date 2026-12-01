@@ -170,6 +170,7 @@ final class CanvasView: NSView {
         raiseOverlay()
         if presenting {
             let views = Dictionary(uniqueKeysWithValues: objectViews.map { (ObjectIdentifier($0.item), $0) })
+            var hiddenBoxes = Set<ObjectIdentifier>()
             fadeSteps = slide.fadeSequence.map { step in
                 step.flatMap { entry -> [(NSView, Double)] in
                     guard let object = views[ObjectIdentifier(entry.item)] else { return [] }
@@ -182,6 +183,13 @@ final class CanvasView: NSView {
                     if let paragraph = entry.paragraph,
                        let index = entry.item.paragraphs.firstIndex(where: { $0.xmlIndex == paragraph }) {
                         view = object.paragraphViews[index]
+                        // A filled or outlined box (not a list) appears with its first paragraph, not before it.
+                        let item = entry.item
+                        if !item.hasList, item.fill != nil || item.stroke != nil, hiddenBoxes.insert(ObjectIdentifier(item)).inserted {
+                            let duration = item.fadeDuration(for: paragraph)
+                            object.alphaValue = 0; view.alphaValue = 0
+                            return [(object, duration), (view, duration)]
+                        }
                     } else { view = object }
                     view.alphaValue = 0
                     return [(view, entry.item.fadeDuration(for: entry.paragraph))]
