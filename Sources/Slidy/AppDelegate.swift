@@ -126,13 +126,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTa
         playButton.image = NSImage(systemSymbolName: "play.fill", accessibilityDescription: "Present")
         playButton.isBordered = false; playButton.target = self; playButton.action = #selector(presentSlides)
         playButton.contentTintColor = .secondaryLabelColor
-        playButton.toolTip = "Present (⌘F)"
+        playButton.setTip("Present", "⌘F")
         playButton.setAccessibilityLabel("Present")
         fadeAllButton.image = NSImage(systemSymbolName: "wand.and.stars", accessibilityDescription: "Fade All Slides")
             ?? NSImage(systemSymbolName: "sparkles", accessibilityDescription: "Fade All Slides")
         fadeAllButton.isBordered = false; fadeAllButton.target = self; fadeAllButton.action = #selector(fadeAllSlides)
         fadeAllButton.contentTintColor = .secondaryLabelColor
-        fadeAllButton.toolTip = "Fade slides without effects, fit text boxes (⇧⌘F)"
+        fadeAllButton.setTip("Fade all, fit text boxes", "⇧⌘F")
         fadeAllButton.setAccessibilityLabel("Fade All Slides")
         let toolbar = NSStackView(views: [fadeAllButton, nightButton, playButton])
         toolbar.orientation = .horizontal; toolbar.spacing = 10
@@ -155,10 +155,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTa
         NSLayoutConstraint.activate([sidebarHeader.leadingAnchor.constraint(equalTo: scroll.leadingAnchor), sidebarHeader.trailingAnchor.constraint(equalTo: scroll.trailingAnchor), sidebarHeader.topAnchor.constraint(equalTo: root.topAnchor), sidebarHeader.bottomAnchor.constraint(equalTo: scroll.topAnchor)])
         // Three very small buttons at the top of the sidebar: recent files and slides on the left, hide / show on the right.
         // The last one stays on screen (top left) when the sidebar is collapsed.
-        for (button, symbol, label, action) in [(recentsButton, "clock", "Recent files (⌘1)", #selector(showRecentFiles)), (slidesButton, "rectangle.stack", "Slides (⌘2)", #selector(showSlides)), (sidebarButton, "sidebar.left", "Hide / show sidebar (⌘S)", #selector(toggleSidebar)), (headingButton, "folder.badge.plus", "New heading", #selector(addSidebarHeading(_:)))] {
+        for (button, symbol, label, keys, action) in [(recentsButton, "clock", "Recent files", "⌘1", #selector(showRecentFiles)), (slidesButton, "rectangle.stack", "Slides", "⌘2", #selector(showSlides)), (sidebarButton, "sidebar.left", "Hide / show sidebar", "⌘S", #selector(toggleSidebar)), (headingButton, "folder.badge.plus", "New heading", "", #selector(addSidebarHeading(_:)))] {
             button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)?.withSymbolConfiguration(.init(pointSize: 10, weight: .regular))
             button.isBordered = false; button.imagePosition = .imageOnly; button.target = self; button.action = action
-            button.contentTintColor = .tertiaryLabelColor; button.toolTip = label; button.setAccessibilityLabel(label)
+            button.contentTintColor = .tertiaryLabelColor; button.setTip(label, keys); button.setAccessibilityLabel(label)
             button.translatesAutoresizingMaskIntoConstraints = false; root.addSubview(button)
             NSLayoutConstraint.activate([button.widthAnchor.constraint(equalToConstant: 16), button.heightAnchor.constraint(equalToConstant: 16), button.topAnchor.constraint(equalTo: root.topAnchor, constant: 6)])
         }

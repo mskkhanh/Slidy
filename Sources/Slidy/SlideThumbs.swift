@@ -34,13 +34,13 @@ final class SlideThumbCell: NSTableCellView {
         number.alignment = .right
         for (icon, name, label) in [(hiddenIcon, "eye.slash", "Hidden slide"), (fadeIcon, "sparkles", "Has Fade effects")] {
             icon.image = NSImage(systemSymbolName: name, accessibilityDescription: label)?.withSymbolConfiguration(.init(pointSize: 8, weight: .semibold))
-            icon.contentTintColor = .white; icon.toolTip = label; icon.imageAlignment = .alignCenter
+            icon.contentTintColor = .white; icon.setTip(label); icon.imageAlignment = .alignCenter
             icon.wantsLayer = true; icon.layer?.backgroundColor = NSColor(white: 0, alpha: 0.6).cgColor; icon.layer?.cornerRadius = 3   // readable on a light slide too
         }
         hiddenIcon.isHidden = !slide.isHidden
         fadeIcon.isHidden = slide.fadeGroups.isEmpty
         liveDot.boxType = .custom; liveDot.borderWidth = 0; liveDot.fillColor = AppDelegate.accent; liveDot.cornerRadius = 2.5
-        liveDot.isHidden = !presenting; liveDot.toolTip = "Being presented"
+        liveDot.isHidden = !presenting; liveDot.setTip("Being presented")
         for view in [image, number, hiddenIcon, fadeIcon, liveDot] { addSubview(view) }
         setAccessibilityLabel("Slide \(row + 1). \(slide.title)")
     }

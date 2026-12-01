@@ -56,7 +56,7 @@ extension AppDelegate {
         let night = NightMode.isOn
         nightButton.image = NSImage(systemSymbolName: night ? "sun.max" : "moon", accessibilityDescription: nil)
         nightButton.contentTintColor = .secondaryLabelColor
-        nightButton.toolTip = (night ? "Light mode" : "Night mode") + " (⌘L)"
+        nightButton.setTip(night ? "Light mode" : "Night mode", "⌘L")
     }
     /// Display only: slide backgrounds and text colors are remapped while drawing, never saved.
     @objc func toggleNight() {

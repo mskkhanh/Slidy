@@ -41,7 +41,7 @@ final class LinkField: NSView, NSTextFieldDelegate {
         addSubview(field)
         remove.isBordered = false; remove.font = .systemFont(ofSize: 11); remove.contentTintColor = NSColor(white: 0.65, alpha: 1)
         remove.target = self; remove.action = #selector(removeClicked)
-        remove.toolTip = "Remove the link"
+        remove.setTip("Remove the link")
         remove.isHidden = current == nil
         addSubview(remove)
         let removeWidth: CGFloat = current == nil ? 0 : 56

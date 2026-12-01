@@ -30,7 +30,7 @@ extension AppDelegate {
     private func removeButton(row: Int, tip: String, action: Selector) -> NSButton {
         let button = NSButton(image: NSImage(systemSymbolName: "xmark", accessibilityDescription: tip) ?? NSImage(), target: self, action: action)
         button.isBordered = false; button.contentTintColor = .tertiaryLabelColor; button.tag = row
-        button.toolTip = tip; button.imageScaling = .scaleProportionallyDown
+        button.setTip(tip); button.imageScaling = .scaleProportionallyDown
         button.identifier = HoverReveal.identifier; button.alphaValue = 0   // shown while the pointer is over the row
         return button
     }
@@ -77,7 +77,7 @@ extension AppDelegate {
         let chevron = NSButton(image: NSImage(systemSymbolName: group.collapsed ? "chevron.right" : "chevron.down", accessibilityDescription: group.collapsed ? "Expand" : "Collapse")?
             .withSymbolConfiguration(.init(pointSize: 9, weight: .bold)) ?? NSImage(), target: self, action: #selector(toggleGroup(_:)))
         chevron.isBordered = false; chevron.contentTintColor = .secondaryLabelColor; chevron.tag = row
-        chevron.toolTip = group.collapsed ? "Expand" : "Collapse"; chevron.imageScaling = .scaleProportionallyDown
+        chevron.setTip(group.collapsed ? "Expand" : "Collapse"); chevron.imageScaling = .scaleProportionallyDown
         let label = NSTextField(labelWithString: group.title)
         label.font = .systemFont(ofSize: 12, weight: .bold); label.textColor = NSColor(white: 0.88, alpha: 1)
         label.lineBreakMode = .byTruncatingTail
