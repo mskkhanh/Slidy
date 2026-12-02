@@ -11,7 +11,7 @@ extension AppDelegate {
         let app = NSMenu(); app.addItem(withTitle: "Quit Slidy", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let appItem = NSMenuItem(); appItem.submenu = app; menu.addItem(appItem)
         let file = NSMenu(title: "File")
-        file.addItem(menuItem("Open…", #selector(openFile), key: "o")); file.addItem(menuItem("Recent Files", #selector(toggleRecents), key: "e")); file.addItem(menuItem("Save a Copy…", #selector(saveCopy)))
+        file.addItem(menuItem("Open…", #selector(openFile), key: "o")); file.addItem(menuItem("Recent Files", #selector(toggleRecents), key: "e")); file.addItem(menuItem("Save a Copy…", #selector(saveCopy))); file.addItem(menuItem("Export to PDF…", #selector(exportPDF)))
         let fileItem = NSMenuItem(); fileItem.submenu = file; menu.addItem(fileItem)
         let edit = NSMenu(title: "Edit")
         edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
