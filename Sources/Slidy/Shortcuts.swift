@@ -35,8 +35,8 @@ enum Shortcuts {
             ("⌘L", "Night mode")
         ]),
         ("Presenting", [
-            ("⌘F · ⌘Enter", "Present"),
-            ("⇧⌘P", "Present in window · exit"),
+            ("⌘F · ⌘Enter", "Present in window · exit"),
+            ("⇧⌘P", "Present full screen"),
             ("⌫ · ⌘↑", "Previous slide"),
             ("⌘↓", "Next slide")
         ])

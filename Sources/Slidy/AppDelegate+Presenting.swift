@@ -1,9 +1,10 @@
 import AppKit
 import UniformTypeIdentifiers
 
-// Full-screen presentation mode.
+// Presentation: inside the editor window by default, full screen as a separate command.
 extension AppDelegate {
-    @objc func presentSlides() {
+    /// Full screen presentation (⇧⌘P).
+    @objc func presentFullScreen() {
         guard let presentation, !busy else { return }; canvas.finishEditing(commit: true)
         if showWindow != nil { return }
         let screen = window.screen ?? NSScreen.main!
@@ -22,9 +23,9 @@ extension AppDelegate {
         showWindow = player; showCanvas = playerCanvas
         player.makeKeyAndOrderFront(nil); player.makeFirstResponder(playerCanvas)
     }
-    /// ⇧⌘P: presents inside the editor window (no full screen). A black layer covers every sidebar and top bar control;
+    /// ⌘F: presents inside the editor window (no full screen); the slide is scaled to fit the window. A black layer covers every sidebar and top bar control;
     /// nothing underneath is changed, so leaving puts it all back exactly as it was. Display only.
-    @objc func presentInWindow() {
+    @objc func presentSlides() {
         if inWindowShow != nil { endShow(); return }
         guard let presentation, !busy, showWindow == nil, window.attachedSheet == nil, let root = window.contentView else { return }
         canvas.finishEditing(commit: true)
