@@ -316,6 +316,7 @@ final class InlineTextView: NSTextView {
             } else {
                 let next = marker.numbered ? "\((Int(prefix.prefix(marker.length - 2)) ?? 0) + 1).\t" : "•\t"
                 insertText("\n" + next, replacementRange: selectedRange())
+                applyListStyleToCurrentLine(numbered: marker.numbered)
             }
         } else if event.characters == " ", selectedRange().length == 0, prefix == "-" {
             insertText("•\t", replacementRange: linePrefixRange)
@@ -342,8 +343,11 @@ final class InlineTextView: NSTextView {
         style.headIndent = left; style.firstLineHeadIndent = 0
         style.tabStops = [NSTextTab(textAlignment: .left, location: left)]; style.defaultTabInterval = 36
         storage.addAttribute(.paragraphStyle, value: style, range: range)
+        // What is typed next (Return continues the list) always carries the gap, even when this line is the first one.
+        let next = style.mutableCopy() as! NSMutableParagraphStyle
+        next.paragraphSpacingBefore = size * CGFloat(Presentation.listGapFactor)
         var typing = typingAttributes
-        typing[.paragraphStyle] = style
+        typing[.paragraphStyle] = next
         typingAttributes = typing
         needsDisplay = true
     }
