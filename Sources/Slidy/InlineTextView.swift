@@ -319,10 +319,33 @@ final class InlineTextView: NSTextView {
             }
         } else if event.characters == " ", selectedRange().length == 0, prefix == "-" {
             insertText("•\t", replacementRange: linePrefixRange)
+            applyListStyleToCurrentLine(numbered: false)
         } else if event.characters == " ", selectedRange().length == 0, let number = Self.typedNumber(prefix) {
             // "1." followed by a space starts a numbered list ("1" without the dot does not).
             insertText("\(number).\t", replacementRange: linePrefixRange)
+            applyListStyleToCurrentLine(numbered: true)
         } else { super.keyDown(with: event) }
+    }
+    /// A line that just became a list item gets what the rendered list will have (and what is saved when the edit ends):
+    /// line height 1.2 × the font size, the rest of the standard pitch as space before, and the hanging indent.
+    /// Display only: the file gets the same values from `applyListLineSpacing` when the edit finishes.
+    private func applyListStyleToCurrentLine(numbered: Bool) {
+        guard let storage = textStorage, storage.length > 0 else { return }
+        let range = currentLineRange
+        guard range.length > 0 else { return }
+        let size = (storage.attribute(.font, at: range.location, effectiveRange: nil) as? NSFont)?.pointSize ?? 24
+        let style = ((storage.attribute(.paragraphStyle, at: range.location, effectiveRange: nil) as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle) ?? NSMutableParagraphStyle()
+        let left: CGFloat = numbered ? 27 : 22.5
+        style.minimumLineHeight = size * CGFloat(Presentation.listLineFactor); style.maximumLineHeight = size * CGFloat(Presentation.listLineFactor)
+        style.paragraphSpacingBefore = range.location == 0 ? 0 : size * CGFloat(Presentation.listGapFactor)
+        style.paragraphSpacing = 0
+        style.headIndent = left; style.firstLineHeadIndent = 0
+        style.tabStops = [NSTextTab(textAlignment: .left, location: left)]; style.defaultTabInterval = 36
+        storage.addAttribute(.paragraphStyle, value: style, range: range)
+        var typing = typingAttributes
+        typing[.paragraphStyle] = style
+        typingAttributes = typing
+        needsDisplay = true
     }
     /// "1." or "12." typed alone at the start of a line (the dot is required).
     static func typedNumber(_ prefix: String) -> Int? {
