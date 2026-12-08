@@ -12,6 +12,8 @@ final class CanvasView: NSView {
     var onDelete: (() -> Void)?
     var onOpenFile: (() -> Void)?
     var objectMenu: NSMenu?
+    /// Right-click on the empty slide: background and text color.
+    var backgroundMenu: NSMenu?
     let surface = SlideSurface()
     var objectViews: [ObjectView] = []
     /// Editing aid only: numbered badges for Fade order. Never shown while presenting and never saved.

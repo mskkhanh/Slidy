@@ -13,6 +13,7 @@ extension Verification {
             let document = try Presentation(url: URL(fileURLWithPath: arguments[2]))
             print("Loaded \(document.slides.count) slides in \(Date().timeIntervalSince(start)) s; missing fonts: \(document.missingFonts)")
             _ = NSApplication.shared
+            try slideColorsCheck(path: arguments[2], output: output)
             for (index, slide) in document.slides.enumerated() {
                 let view = CanvasView(frame: CGRect(x: 0, y: 0, width: 1280, height: 720))
                 view.display(slide, in: document); view.layoutSubtreeIfNeeded()

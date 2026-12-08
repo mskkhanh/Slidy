@@ -56,7 +56,10 @@ final class ObjectView: NSView {
     override func mouseDown(with event: NSEvent) { canvas?.objectMouseDown(self, event: event) }
     override func mouseDragged(with event: NSEvent) { canvas?.objectMouseDragged(self, event: event) }
     override func mouseUp(with event: NSEvent) { canvas?.objectMouseUp(self, event: event) }
-    override func rightMouseDown(with event: NSEvent) { canvas?.objectMouseDown(self, event: event); if let menu = canvas?.objectMenu { NSMenu.popUpContextMenu(menu, with: event, for: self) } }
+    override func rightMouseDown(with event: NSEvent) {
+        if item.inherited, let menu = canvas?.backgroundMenu(for: event) { NSMenu.popUpContextMenu(menu, with: event, for: self); return }   // a decoration of the layout is the background
+        canvas?.objectMouseDown(self, event: event); if let menu = canvas?.objectMenu { NSMenu.popUpContextMenu(menu, with: event, for: self) }
+    }
 }
 final class SlideSurface: NSView {
     var color = NSColor.white
@@ -71,4 +74,5 @@ final class SlideSurface: NSView {
     override func mouseDown(with event: NSEvent) { canvas?.backgroundClick(event) }
     override func mouseDragged(with event: NSEvent) { canvas?.continueDrag(event) }
     override func mouseUp(with event: NSEvent) { canvas?.finishDrag() }
+    override func menu(for event: NSEvent) -> NSMenu? { canvas?.backgroundMenu(for: event) }
 }

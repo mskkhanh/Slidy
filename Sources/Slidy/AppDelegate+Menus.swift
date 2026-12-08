@@ -53,6 +53,7 @@ extension AppDelegate {
         let help = NSMenu(title: "Help")
         help.addItem(menuItem("Keyboard Shortcuts", #selector(toggleShortcuts), key: "/"))
         let helpItem = NSMenuItem(); helpItem.submenu = help; menu.addItem(helpItem)
+        canvas.backgroundMenu = makeBackgroundMenu()
         NSApp.mainMenu = menu
     }
     func updateNightButton() {

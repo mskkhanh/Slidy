@@ -44,6 +44,14 @@ extension CanvasView {
         select(marqueeBase)
         marqueeStart = surface.convert(event.locationInWindow, from: nil)
     }
+    /// The background menu for a right-click on the empty slide: the click ends any text edit and clears the selection first.
+    func backgroundMenu(for event: NSEvent) -> NSMenu? {
+        guard let backgroundMenu, !presenting, cropItem == nil else { return nil }
+        finishEditing(commit: true)
+        window?.makeFirstResponder(self)
+        select([])
+        return backgroundMenu
+    }
     func updateMarquee(_ event: NSEvent) {
         guard let start = marqueeStart, let slide else { return }
         let point = surface.convert(event.locationInWindow, from: nil)
