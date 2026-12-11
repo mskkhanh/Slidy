@@ -248,6 +248,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTa
         let application = NSApplication.shared
         let delegate = AppDelegate(); application.delegate = delegate
         application.setActivationPolicy(.regular)
+        if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+           let icon = NSImage(contentsOf: iconURL) {
+            application.applicationIconImage = icon
+        }
         withExtendedLifetime(delegate) { application.run() }
     }
 }
